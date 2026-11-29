@@ -3,7 +3,7 @@
 # ==============================================================================
 # Storage Classification
 # ==============================================================================
-# modules/storage_handling/discovery/storage_classification.sh
+# modules/storage_handling/storage_classification.sh
 #
 # Classifies discovered storage devices.
 #

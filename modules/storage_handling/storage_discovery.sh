@@ -3,7 +3,7 @@
 # ==============================================================================
 # Storage Device Discovery
 # ==============================================================================
-# modules/storage_handling/discovery/storage_discovery.sh
+# modules/storage_handling/storage_discovery.sh
 #
 # Discovers available storage devices.
 #

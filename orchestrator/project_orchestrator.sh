@@ -29,7 +29,7 @@
 orchestrator_steps_initialization() {
     
     readonly -a ORCHESTRATOR_STEPS=(
-        run_template
+        select_storage_usb
         # ... execution order grows here
     )
 }
