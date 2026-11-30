@@ -32,7 +32,7 @@ menu_initialization() {
 
 load_menu_components() {
 
-    load_components "$MENU_DIR" "menu_run.sh"
+    load_components "$MENU_DIR" "menu_storage_usb.sh"
 }
 
 # ==============================================================================
