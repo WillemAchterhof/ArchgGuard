@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# Menu Input Handler
+# ==============================================================================
+# modules/menu/menu_handle_input.sh
+#
+# Handles user input for interactive menus.
+#
+# Responsibilities:
+#   - Receive the menu type
+#   - Read user selection
+#   - Validate numeric input
+#   - Validate selection against available menu items
+#   - Resolve the selected device
+#
+# Provides:
+#   - menu_handle_input()
+#
+# Requires:
+#   - STORAGE_USB_DISKS
+#   - warn()
+#   - msg()
+#
+# Populates:
+#   - SELECTED_STORAGE_USB
+#
+# Constraints:
+#   - Definitions only; no source-time side effects.
+#   - Does not discover or classify devices.
+#   - Does not initialize storage inventory.
+#   - Does not display menu entries.
+#   - Does not fingerprint or verify devices.
+#   - Does not modify storage devices.
+# ==============================================================================
+
+menu_handle_usb() {
+    menu_handle_input "usb"
+}
+
+menu_handle_internal() {
+    menu_handle_input "internal"
+}
+
+# ==============================================================================
+# Handle Menu Input
+# ==============================================================================
+
+menu_handle_input() {
+
+    if (( $# != 1 )); then
+        warn "menu_handle_input requires exactly one menu type"
+        return 1
+    fi
+
+    local menu_type="$1"
+    local selection
+    local selected_index
+
+
+    # --------------------------------------------------------------------------
+    # Read user selection
+    # --------------------------------------------------------------------------
+
+    printf 'Selection: '
+
+    if ! IFS= read -r selection; then
+        warn "Unable to read menu selection"
+        return 1
+    fi
+
+
+    # --------------------------------------------------------------------------
+    # Validate numeric input
+    # --------------------------------------------------------------------------
+
+    if [[ ! "$selection" =~ ^[0-9]+$ ]]; then
+        warn "Invalid selection: enter a number"
+        return 1
+    fi
+
+
+    # --------------------------------------------------------------------------
+    # Resolve menu selection
+    # --------------------------------------------------------------------------
+
+    selected_index=$((selection - 1))
+
+    case "$menu_type" in
+
+        usb)
+
+            if (( selected_index < 0 ||
+                  selected_index >= ${#STORAGE_USB_DISKS[@]} )); then
+                warn "USB selection is out of range"
+                return 1
+            fi
+
+            SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
+
+            ;;
+
+        *)
+
+            warn "Unsupported menu type: $menu_type"
+            return 1
+            ;;
+
+    esac
+
+
+    # --------------------------------------------------------------------------
+    # Report selection
+    # --------------------------------------------------------------------------
+
+    msg "Selected storage device: $SELECTED_STORAGE_USB"
+
+    return 0
+}

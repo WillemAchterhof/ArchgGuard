@@ -29,8 +29,7 @@
 orchestrator_steps_initialization() {
     
     readonly -a ORCHESTRATOR_STEPS=(
-        select_storage_usb
-        run_menu
+        menu_usb
     )
 }
 
