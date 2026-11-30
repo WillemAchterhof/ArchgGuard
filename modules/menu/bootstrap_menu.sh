@@ -32,6 +32,7 @@ menu_initialization() {
 
 load_menu_components() {
     load_components "$MENU_DIR" "menu_input.sh"
+    load_components "$MENU_DIR" "menu_display.sh"
 }
 
 # ==============================================================================
