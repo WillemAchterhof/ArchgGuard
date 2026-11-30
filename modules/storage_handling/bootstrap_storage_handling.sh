@@ -50,6 +50,7 @@ storage_handling_load_components() {
 
     load_components "$STORAGE_HANDLING_DIR" "storage_discovery.sh"
     load_components "$STORAGE_HANDLING_DIR" "storage_classification.sh"
+    load_components "$STORAGE_HANDLING_DIR" "storage_initialization.sh"
     load_components "$STORAGE_HANDLING_DIR" "storage_fingerprinting.sh"
     load_components "$STORAGE_HANDLING_DIR" "storage_verification.sh"
     load_components "$STORAGE_HANDLING_DIR" "storage_selection.sh"
