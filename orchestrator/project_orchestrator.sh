@@ -30,7 +30,7 @@ orchestrator_steps_initialization() {
     
     readonly -a ORCHESTRATOR_STEPS=(
         select_storage_usb
-        # ... execution order grows here
+        run_menu
     )
 }
 
