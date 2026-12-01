@@ -92,40 +92,50 @@ menu_handle_input() {
     # --------------------------------------------------------------------------
     # Resolve menu selection
     # --------------------------------------------------------------------------
-
     case "$menu_type" in
-
+    
         usb)
-
+    
+            if [[ "$selection" =~ ^[rR]$ ]]; then
+                menu_usb
+                return $?
+            fi
+    
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_USB_DISKS[@]} )); then
                 warn "USB selection is out of range"
                 return 1
             fi
-
+    
             SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
-
+    
             msg "Selected storage device: $SELECTED_STORAGE_USB"
             ;;
-
+    
         internal)
-
+    
+            if [[ "$selection" =~ ^[rR]$ ]]; then
+                menu_internal
+                return $?
+            fi
+    
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_INTERNAL_DISKS[@]} )); then
                 warn "Internal selection is out of range"
                 return 1
             fi
-
+    
             SELECTED_STORAGE_INTERNAL="${STORAGE_INTERNAL_DISKS[selected_index]}"
-
+    
             msg "Selected storage device: $SELECTED_STORAGE_INTERNAL"
             ;;
-
+    
         *)
+    
             warn "Unsupported menu type: $menu_type"
             return 1
             ;;
-
+    
     esac
 
     return 0
