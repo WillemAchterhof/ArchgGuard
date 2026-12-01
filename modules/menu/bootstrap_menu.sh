@@ -33,7 +33,7 @@ menu_initialization() {
 load_menu_components() {
     load_components "$MENU_DIR" "menu_initialization.sh"
     load_components "$MENU_DIR" "menu_display_internal.sh"
-    load_components "$MENU_DIR" "menu_display_usb.sh"
+    load_components "$MENU_DIR" "menu_display_storage.sh"
     load_components "$MENU_DIR" "menu_display_base.sh"
     load_components "$MENU_DIR" "menu_handle_input.sh"
     
