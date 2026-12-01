@@ -202,7 +202,8 @@ storage_fingerprinting() {
     if size=$(lsblk -b -dnro SIZE "$storage_device" 2>/dev/null); then
         :
     else
-        command_status=$?
+        command_st
+# Menu Input Handleratus=$?
         _storage_fingerprinting_command_failure \
             "$command_status" \
             "lsblk -b -dnro SIZE $storage_device" \
