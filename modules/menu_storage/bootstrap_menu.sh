@@ -3,7 +3,7 @@
 # ==============================================================================
 # Menu Module Bootstrap
 # ==============================================================================
-# modules/menu/bootstrap_menu.sh
+# modules/menu_storage/bootstrap_menu.sh
 #
 # Prepares the menu module.
 #

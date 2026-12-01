@@ -3,7 +3,7 @@
 # ==============================================================================
 # Menu Input Handler
 # ==============================================================================
-# modules/menu/menu_storage_input.sh
+# modules/menu_storage/menu_storage_input.sh
 #
 # Handles user input for interactive menus.
 #

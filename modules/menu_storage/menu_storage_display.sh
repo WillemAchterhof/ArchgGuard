@@ -3,7 +3,7 @@
 # ==============================================================================
 # Storage Menu Display
 # ==============================================================================
-# modules/menu/menu_storage_display.sh
+# modules/menu_storage/menu_storage_display.sh
 #
 # Displays available storage devices.
 #
