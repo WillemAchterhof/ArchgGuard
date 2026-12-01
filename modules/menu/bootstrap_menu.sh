@@ -31,9 +31,9 @@ menu_initialization() {
 # ==============================================================================
 
 load_menu_components() {
-    load_components "$MENU_DIR" "menu_initialization.sh"
-    load_components "$MENU_DIR" "menu_display_storage.sh"
-    load_components "$MENU_DIR" "menu_handle_input.sh"
+    load_components "$MENU_DIR" "menu_storage_initialization.sh"
+    load_components "$MENU_DIR" "menu_storage_display.sh"
+    load_components "$MENU_DIR" "menu_storage_input.sh"
     
 }
 

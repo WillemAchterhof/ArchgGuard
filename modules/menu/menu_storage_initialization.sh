@@ -3,7 +3,7 @@
 # ==============================================================================
 # Menu Initialization
 # ==============================================================================
-# modules/menu/menu_initialization.sh
+# modules/menu/menu_storage_initialization.sh
 #
 # Initializes and coordinates interactive menu workflows.
 #
