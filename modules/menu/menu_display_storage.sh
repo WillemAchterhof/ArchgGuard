@@ -126,10 +126,10 @@ menu_display_storage() {
             "${size:-Unknown size}"
 
         ((index++))
-
-        menu_display_base
-
+    
     done
 
+    menu_display_base
+    
     return 0
 }
