@@ -102,6 +102,20 @@ menu_handle_input() {
 
             ;;
 
+        internal)
+
+            if (( selected_index < 0 ||
+                  selected_index >= ${#STORAGE_INTERNAL_DISKS[@]} )); then
+                warn "INTERNAL selection is out of range"
+                return 1
+            fi
+
+            SELECTED_STORAGE_INTERNAL="${STORAGE_INTERNAL_DISKS[selected_index]}"
+            
+            msg "Selected storage device: $SELECTED_STORAGE_INTERNAL"
+
+            ;;
+
         *)
 
             warn "Unsupported menu type: $menu_type"
@@ -109,11 +123,6 @@ menu_handle_input() {
             ;;
 
     esac
-
-
-    # --------------------------------------------------------------------------
-    # Report selection
-    # --------------------------------------------------------------------------
 
     return 0
 }
