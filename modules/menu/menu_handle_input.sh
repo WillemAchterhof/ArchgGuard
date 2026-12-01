@@ -46,6 +46,7 @@ menu_handle_internal() {
 # Handle Menu Input
 # ==============================================================================
 
+
 menu_handle_input() {
 
     if (( $# != 1 )); then
@@ -56,7 +57,6 @@ menu_handle_input() {
     local menu_type="$1"
     local selection
     local selected_index
-
 
     # --------------------------------------------------------------------------
     # Read user selection
@@ -69,22 +69,29 @@ menu_handle_input() {
         return 1
     fi
 
+    # --------------------------------------------------------------------------
+    # Handle refresh request
+    # --------------------------------------------------------------------------
+
+    if [[ "$selection" =~ ^[rR]$ ]]; then
+        msg "Refreshing storage inventory..."
+        return 2
+    fi
 
     # --------------------------------------------------------------------------
     # Validate numeric input
     # --------------------------------------------------------------------------
 
     if [[ ! "$selection" =~ ^[0-9]+$ ]]; then
-        warn "Invalid selection: enter a number"
+        warn "Invalid selection: enter a number or R to refresh"
         return 1
     fi
 
+    selected_index=$((10#$selection - 1))
 
     # --------------------------------------------------------------------------
     # Resolve menu selection
     # --------------------------------------------------------------------------
-
-    selected_index=$((selection - 1))
 
     case "$menu_type" in
 
@@ -97,27 +104,24 @@ menu_handle_input() {
             fi
 
             SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
-            
-            msg "Selected storage device: $SELECTED_STORAGE_USB"
 
+            msg "Selected storage device: $SELECTED_STORAGE_USB"
             ;;
 
         internal)
 
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_INTERNAL_DISKS[@]} )); then
-                warn "INTERNAL selection is out of range"
+                warn "Internal selection is out of range"
                 return 1
             fi
 
             SELECTED_STORAGE_INTERNAL="${STORAGE_INTERNAL_DISKS[selected_index]}"
-            
-            msg "Selected storage device: $SELECTED_STORAGE_INTERNAL"
 
+            msg "Selected storage device: $SELECTED_STORAGE_INTERNAL"
             ;;
 
         *)
-
             warn "Unsupported menu type: $menu_type"
             return 1
             ;;
