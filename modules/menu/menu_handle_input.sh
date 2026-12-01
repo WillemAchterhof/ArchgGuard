@@ -72,10 +72,17 @@ menu_handle_input() {
     # --------------------------------------------------------------------------
     # Handle refresh request
     # --------------------------------------------------------------------------
-
+    
     if [[ "$selection" =~ ^[rR]$ ]]; then
+    
         msg "Refreshing storage inventory..."
-        return 2
+    
+        if [[ "$menu_type" == "usb" ]]; then
+            menu_usb
+        elif [[ "$menu_type" == "internal" ]]; then
+            menu_internal
+        fi
+    
     fi
 
     # --------------------------------------------------------------------------
@@ -96,15 +103,9 @@ menu_handle_input() {
     
         usb)
     
-            if [[ "$selection" =~ ^[rR]$ ]]; then
-                menu_usb
-                return $?
-            fi
-    
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_USB_DISKS[@]} )); then
                 warn "USB selection is out of range"
-                return 1
             fi
     
             SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
@@ -114,15 +115,9 @@ menu_handle_input() {
     
         internal)
     
-            if [[ "$selection" =~ ^[rR]$ ]]; then
-                menu_internal
-                return $?
-            fi
-    
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_INTERNAL_DISKS[@]} )); then
                 warn "Internal selection is out of range"
-                return 1
             fi
     
             SELECTED_STORAGE_INTERNAL="${STORAGE_INTERNAL_DISKS[selected_index]}"
@@ -133,7 +128,6 @@ menu_handle_input() {
         *)
     
             warn "Unsupported menu type: $menu_type"
-            return 1
             ;;
     
     esac
