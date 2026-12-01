@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-# USB Menu Display
+# Storage Menu Display
 # ==============================================================================
-# modules/menu/menu_display_usb.sh
+# modules/menu/menu_display_storage.sh
 #
-# Displays available USB storage devices.
+# Displays available storage devices.
 #
 # Responsibilities:
 #   - Display detected USB storage devices
+#   - Display detected internal storage devices
 #   - Display a numbered list of available devices
 #   - Provide device information for user selection
 #
 # Provides:
 #   - menu_display_usb()
+#   - menu_display_internal()
+#   - menu_display()
 #
 # Requires:
 #   - STORAGE_USB_DISKS
+#   - STORAGE_INTERNAL_DISKS
 #   - lsblk
 #   - msg()
 #   - warn()
@@ -31,35 +35,75 @@
 #   - Does not modify storage devices.
 # ==============================================================================
 
-
 # ==============================================================================
-# Display USB Storage Devices
+# Public Display Functions
 # ==============================================================================
 
 menu_display_usb() {
+    menu_display "usb"
+}
 
+menu_display_internal() {
+    menu_display "internal"
+}
+
+# ==============================================================================
+# Display Storage Devices
+# ==============================================================================
+
+menu_display() {
+
+    local storage_type="$1"
+    local storage_array
     local device
     local model
     local size
     local index=1
 
     # --------------------------------------------------------------------------
-    # Verify USB storage inventory
+    # Determine storage inventory
     # --------------------------------------------------------------------------
 
-    if (( ${#STORAGE_USB_DISKS[@]} == 0 )); then
-        warn "No USB storage devices available for selection"
+    case "$storage_type" in
+
+        usb)
+            storage_array="STORAGE_USB_DISKS"
+            ;;
+
+        internal)
+            storage_array="STORAGE_INTERNAL_DISKS"
+            ;;
+
+        *)
+            warn "Invalid storage type: $storage_type"
+            return 1
+            ;;
+
+    esac
+
+    # --------------------------------------------------------------------------
+    # Verify storage inventory
+    # --------------------------------------------------------------------------
+
+    if ! declare -p "$storage_array" &>/dev/null; then
+        warn "Storage inventory not initialized: $storage_array"
         return 1
     fi
 
-
     # --------------------------------------------------------------------------
-    # Display USB storage devices
+    # Display available storage devices
     # --------------------------------------------------------------------------
 
-    printf "Available USB storage devices:\n\n"
+    local -n storage_disks="$storage_array"
 
-    for device in "${STORAGE_USB_DISKS[@]}"; do
+    if (( ${#storage_disks[@]} == 0 )); then
+        warn "No $storage_type storage devices available for selection"
+        return 1
+    fi
+
+    printf "Available %s storage devices:\n\n" "$storage_type"
+
+    for device in "${storage_disks[@]}"; do
 
         model=$(lsblk -dnro MODEL "$device" 2>/dev/null)
         size=$(lsblk -dnro SIZE "$device" 2>/dev/null)
