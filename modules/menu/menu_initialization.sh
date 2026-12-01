@@ -33,15 +33,21 @@
 # ==============================================================================
 # USB Storage Menu
 # ==============================================================================
-
 menu_usb() {
 
-    storage_disks_initialize
+    while true; do
 
-    clear
-    
-    menu_display_usb
-    menu_handle_usb
+        storage_disks_initialize
+
+        clear
+        menu_display_usb
+
+        if menu_handle_usb; then
+            break
+        fi
+
+    done
+
     storage_fingerprinting_usb
 
     return 0
@@ -49,12 +55,20 @@ menu_usb() {
 
 menu_internal() {
 
-    storage_disks_initialize
 
-    clear
-    
-    menu_display_internal
-    menu_handle_internal
+    while true; do
+
+        storage_disks_initialize
+
+        clear
+        menu_display_internal
+
+        if menu_handle_internal; then
+            break
+        fi
+
+    done
+
     storage_fingerprinting_internal
 
     return 0
