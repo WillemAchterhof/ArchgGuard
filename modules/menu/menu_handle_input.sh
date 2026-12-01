@@ -68,7 +68,7 @@ menu_handle_input() {
         warn "Unable to read menu selection"
         return 1
     fi
-
+    
     # --------------------------------------------------------------------------
     # Handle refresh request
     # --------------------------------------------------------------------------
@@ -79,8 +79,13 @@ menu_handle_input() {
     
         if [[ "$menu_type" == "usb" ]]; then
             menu_usb
+            return $?
         elif [[ "$menu_type" == "internal" ]]; then
             menu_internal
+            return $?
+        else
+            warn "Unsupported menu type: $menu_type"
+            return 1
         fi
     
     fi
