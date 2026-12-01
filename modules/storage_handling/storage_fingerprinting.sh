@@ -28,7 +28,6 @@
 #   - Does not accept model and size as sufficient proof of identity.
 # ==============================================================================
 
-
 # ==============================================================================
 # Centralized Unexpected Command Failure
 # ==============================================================================
@@ -42,7 +41,6 @@ _storage_fingerprinting_command_failure() {
 
     trap_err "$exit_code" "$failing_command" "$line" "$caller_line"
 }
-
 
 # ==============================================================================
 # USB Storage Fingerprinting
@@ -58,7 +56,6 @@ storage_fingerprinting_usb() {
     storage_fingerprinting "$SELECTED_STORAGE_USB" usb
 }
 
-
 # ==============================================================================
 # Internal Storage Fingerprinting
 # ==============================================================================
@@ -72,7 +69,6 @@ if [[ -z "${SELECTED_STORAGE_INTERNAL:-}" ]]; then
 
     storage_fingerprinting "$SELECTED_STORAGE_INTERNAL" internal
 }
-
 
 # ==============================================================================
 # Storage Fingerprinting
@@ -101,7 +97,6 @@ storage_fingerprinting() {
     local command_line
     local command_status
 
-
     # --------------------------------------------------------------------------
     # Validate arguments
     # --------------------------------------------------------------------------
@@ -120,7 +115,6 @@ storage_fingerprinting() {
             ;;
     esac
 
-
     # --------------------------------------------------------------------------
     # Validate device
     # --------------------------------------------------------------------------
@@ -129,7 +123,6 @@ storage_fingerprinting() {
         warn "Storage device does not exist or is not a block device: $storage_device"
         return 1
     fi
-
 
     # --------------------------------------------------------------------------
     # Verify device type
@@ -152,7 +145,6 @@ storage_fingerprinting() {
         warn "Selected device is not a whole disk: $storage_device"
         return 1
     fi
-
 
     # --------------------------------------------------------------------------
     # Capture device identity
@@ -203,6 +195,7 @@ storage_fingerprinting() {
         :
     else
         command_st
+
 # Menu Input Handleratus=$?
         _storage_fingerprinting_command_failure \
             "$command_status" \
@@ -224,7 +217,6 @@ storage_fingerprinting() {
         return 1
     fi
 
-
     # --------------------------------------------------------------------------
     # Verify fingerprint reliability
     # --------------------------------------------------------------------------
@@ -234,7 +226,6 @@ storage_fingerprinting() {
         warn "Neither a serial number nor a WWN is available"
         return 1
     fi
-
 
     # --------------------------------------------------------------------------
     # Store USB fingerprint in runtime variables
@@ -253,7 +244,6 @@ storage_fingerprinting() {
         return 0
     fi
 
-
     # --------------------------------------------------------------------------
     # Validate configuration directory
     # --------------------------------------------------------------------------
@@ -269,7 +259,6 @@ storage_fingerprinting() {
     fi
 
     fingerprint_file="$PROJECT_CONFIGURATION_DIR/internal_disk.fingerprint"
-
 
     # --------------------------------------------------------------------------
     # Create temporary fingerprint file
@@ -287,7 +276,6 @@ storage_fingerprinting() {
             "$command_line"
         return 1
     fi
-
 
     # --------------------------------------------------------------------------
     # Set temporary file permissions
@@ -307,7 +295,6 @@ storage_fingerprinting() {
             "$command_line"
         return 1
     fi
-
 
     # --------------------------------------------------------------------------
     # Write fingerprint
@@ -336,7 +323,6 @@ storage_fingerprinting() {
         return 1
     fi
 
-
     # --------------------------------------------------------------------------
     # Atomically replace existing fingerprint
     # --------------------------------------------------------------------------
@@ -356,7 +342,6 @@ storage_fingerprinting() {
         return 1
     fi
 
-
     # --------------------------------------------------------------------------
     # Update runtime variables
     # --------------------------------------------------------------------------
@@ -366,7 +351,6 @@ storage_fingerprinting() {
     SELECTED_STORAGE_INTERNAL_MODEL="$model"
     SELECTED_STORAGE_INTERNAL_SIZE="$size"
     SELECTED_STORAGE_INTERNAL_TRANSPORT="$transport"
-
 
     # --------------------------------------------------------------------------
     # Report success
