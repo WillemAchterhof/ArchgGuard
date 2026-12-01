@@ -48,13 +48,13 @@ menu_usb() {
     return 0
 }
 
-#menu_internal() {
+menu_internal() {
 
-    #storage_disks_initialize
-    #menu_display_internal
-    #menu_display_base
-    #menu_handle_input "internal"
-    #storage_fingerprinting "$SELECTED_STORAGE_internal" "internal"
+    storage_disks_initialize
+    menu_display_internal
+    menu_display_base
+    menu_handle_input "internal"
+    storage_fingerprinting "$SELECTED_STORAGE_internal" "internal"
 
     #return 0
 #}
