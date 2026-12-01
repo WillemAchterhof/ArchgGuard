@@ -110,11 +110,12 @@ menu_display_storage() {
 
     if (( ${#storage_disks[@]} == 0 )); then
         warn "No $storage_type storage devices available for selection"
-        return 1
     fi
 
     printf "Available %s storage devices:\n\n" "$storage_type"
 
+    clear
+    
     for device in "${storage_disks[@]}"; do
 
         model=$(lsblk -dnro MODEL "$device" 2>/dev/null)
