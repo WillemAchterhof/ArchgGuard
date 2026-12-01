@@ -74,20 +74,8 @@ menu_handle_input() {
     # --------------------------------------------------------------------------
     
     if [[ "$selection" =~ ^[rR]$ ]]; then
-    
         msg "Refreshing storage inventory..."
-    
-        if [[ "$menu_type" == "usb" ]]; then
-            menu_usb
-            return $?
-        elif [[ "$menu_type" == "internal" ]]; then
-            menu_internal
-            return $?
-        else
-            warn "Unsupported menu type: $menu_type"
-            return 1
-        fi
-    
+        return 1
     fi
 
     # --------------------------------------------------------------------------
