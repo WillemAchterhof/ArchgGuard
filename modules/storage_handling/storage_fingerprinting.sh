@@ -65,8 +65,8 @@ storage_fingerprinting_usb() {
 
 storage_fingerprinting_internal() {
 
-    if (( $# != 1 )); then
-        warn "storage_fingerprinting_internal requires exactly one device argument"
+if [[ -z "${SELECTED_STORAGE_INTERNAL:-}" ]]; then
+        warn "No internal storage device has been selected"
         return 1
     fi
 
