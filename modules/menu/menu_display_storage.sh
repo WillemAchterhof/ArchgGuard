@@ -51,6 +51,7 @@ menu_display_base() {
 
     printf '\n'
     printf '%s\n' "--------------------------------------------------"
+    printf '%s\n' " Press R to refresh available storage devices."
     printf '%s\n' " Enter the number of your preferred device."
     printf '%s\n' "--------------------------------------------------"
     printf '\n'
