@@ -97,6 +97,8 @@ menu_handle_input() {
             fi
 
             SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
+            
+            msg "Selected storage device: $SELECTED_STORAGE_USB"
 
             ;;
 
@@ -112,8 +114,6 @@ menu_handle_input() {
     # --------------------------------------------------------------------------
     # Report selection
     # --------------------------------------------------------------------------
-
-    msg "Selected storage device: $SELECTED_STORAGE_USB"
 
     return 0
 }
