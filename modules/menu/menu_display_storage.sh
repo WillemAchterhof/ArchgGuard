@@ -40,18 +40,29 @@
 # ==============================================================================
 
 menu_display_usb() {
-    menu_display "usb"
+    menu_display_storage "usb"
 }
 
 menu_display_internal() {
-    menu_display "internal"
+    menu_display_storage "internal"
+}
+
+menu_display_base() {
+
+    printf '\n'
+    printf '%s\n' "--------------------------------------------------"
+    printf '%s\n' " Enter the number of your preferred device."
+    printf '%s\n' "--------------------------------------------------"
+    printf '\n'
+
+    return 0
 }
 
 # ==============================================================================
 # Display Storage Devices
 # ==============================================================================
 
-menu_display() {
+menu_display_storage() {
 
     local storage_type="$1"
     local storage_array
@@ -115,6 +126,8 @@ menu_display() {
             "${size:-Unknown size}"
 
         ((index++))
+
+        menu_display_base
 
     done
 
