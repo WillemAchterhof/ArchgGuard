@@ -57,5 +57,5 @@ menu_internal() {
     menu_handle_internal
     storage_fingerprinting_internal
 
-    #return 0
+    return 0
 }
