@@ -95,12 +95,13 @@ menu_handle_input() {
     case "$menu_type" in
     
         usb)
-    
+            
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_USB_DISKS[@]} )); then
                 warn "USB selection is out of range"
+                return 1
             fi
-    
+
             SELECTED_STORAGE_USB="${STORAGE_USB_DISKS[selected_index]}"
     
             msg "Selected storage device: $SELECTED_STORAGE_USB"
@@ -111,6 +112,7 @@ menu_handle_input() {
             if (( selected_index < 0 ||
                   selected_index >= ${#STORAGE_INTERNAL_DISKS[@]} )); then
                 warn "Internal selection is out of range"
+                return 1
             fi
     
             SELECTED_STORAGE_INTERNAL="${STORAGE_INTERNAL_DISKS[selected_index]}"
