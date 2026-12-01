@@ -41,7 +41,6 @@ menu_usb() {
     clear
     
     menu_display_usb
-    menu_display_base
     menu_handle_usb
     storage_fingerprinting_usb
 
@@ -51,10 +50,12 @@ menu_usb() {
 menu_internal() {
 
     storage_disks_initialize
+
+    clear
+    
     menu_display_internal
-    menu_display_base
-    menu_handle_input "internal"
-    storage_fingerprinting "$SELECTED_STORAGE_internal" "internal"
+    menu_handle_internal
+    storage_fingerprinting_internal
 
     #return 0
 #}
