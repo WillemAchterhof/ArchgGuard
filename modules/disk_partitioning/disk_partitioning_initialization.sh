@@ -36,7 +36,7 @@
 
 prepare_usb() {
 
-    storage_verification "$SELECTED_STORAGE_USB" "usb
+    storage_verification "$SELECTED_STORAGE_USB" "usb"
 
     disk_cleaning_warning
     disk_cleaning
