@@ -34,7 +34,7 @@ disk_partitioning_initialization() {
 load_disk_partitioning_components() {
 
     load_components "$DISK_PARTITIONING_DIR" "disk_partitioning_initialization.sh"
-    load_components "$DISK_PARTITIONING_DIR" "disk_cleaning_warning"
+    load_components "$DISK_PARTITIONING_DIR" "disk_cleaning_warning.sh"
     load_components "$DISK_PARTITIONING_DIR" "disk_cleaning.sh"
     load_components "$DISK_PARTITIONING_DIR" "partition_agboot.sh"
     load_components "$DISK_PARTITIONING_DIR" "partition_agiso.sh"
