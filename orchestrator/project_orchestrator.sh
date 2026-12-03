@@ -30,6 +30,7 @@ orchestrator_steps_initialization() {
     
     readonly -a ORCHESTRATOR_STEPS=(
         menu_usb
+        prepare_usb
     )
 }
 

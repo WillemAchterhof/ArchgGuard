@@ -3,7 +3,7 @@
 # ==============================================================================
 # Menu Module Bootstrap
 # ==============================================================================
-# modules/menu_storage/bootstrap_menu.sh
+# modules/menu_storage/bootstrap_menu_storage.sh
 #
 # Prepares the menu module.
 #
@@ -12,7 +12,7 @@
 #   - Load module components
 #
 # Constraints:
-#   - Definitions only at top level; all work happens in bootstrap_menu.
+#   - Definitions only at top level; all work happens in bootstrap_menu_storage.
 #   - Components are loaded, never executed.
 #   - Inherits PROJECT_DIR, shell options and traps from the orchestrator.
 # ==============================================================================
@@ -23,7 +23,7 @@
 
 menu_initialization() {
 
-    readonly MENU_DIR="$MODULES_DIR/menu"
+    readonly MENU_DIR="$MODULES_DIR/menu_storage"
 }
 
 # ==============================================================================
@@ -41,7 +41,7 @@ load_menu_components() {
 # Bootstrap
 # ==============================================================================
 
-bootstrap_menu() {
+bootstrap_menu_storage() {
 
     menu_initialization
     load_menu_components

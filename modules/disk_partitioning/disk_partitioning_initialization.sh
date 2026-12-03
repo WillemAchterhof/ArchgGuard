@@ -44,10 +44,10 @@ prepare_usb() {
     
     disk_cleaning
 
-    partition_agboot
-    partition_agiso
-    partition_agkeys
-    partition_aginstall
+    #partition_agboot
+    #partition_agiso
+    #partition_agkeys
+    #partition_aginstall
 
     return 0
 }
