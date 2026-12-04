@@ -41,11 +41,11 @@ prepare_usb() {
 
     disk_cleaning_warning
 
-    storage_verification "$SELECTED_STORAGE_USB" "usb" || {
+    storage_verification || {
         fatal "Selected USB failed storage verification. Disk cleaning aborted."
     }
 
-    disk_wipe "$SELECTED_STORAGE_USB"
+    disk_wipe
 
     #partition_agboot
     #partition_agiso
