@@ -61,7 +61,7 @@ _disk_wipe_validate_target() {
         grep -v '^$' |
         sort -r |
         while IFS= read -r mountpoint; do
-            umount -l "$mountpoint" ||
+            umount "$mountpoint" ||
                 fatal "Failed to unmount: $mountpoint"
         done
 
