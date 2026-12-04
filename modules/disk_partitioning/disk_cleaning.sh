@@ -54,7 +54,6 @@ _disk_wipe_validate_target() {
         command -v "$command" >/dev/null 2>&1 ||
             fatal "Required command is unavailable: $command"
     done
-
     
     msg "Unmounting target disk: $target_disk"
     
