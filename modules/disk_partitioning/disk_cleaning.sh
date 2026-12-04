@@ -55,6 +55,17 @@ _disk_wipe_validate_target() {
             fatal "Required command is unavailable: $command"
     done
 
+    
+    msg "Unmounting target disk: $target_disk"
+    
+    lsblk -nrpo MOUNTPOINT "$target_disk" |
+        grep -v '^$' |
+        sort -r |
+        while IFS= read -r mountpoint; do
+            umount -l "$mountpoint" ||
+                fatal "Failed to unmount: $mountpoint"
+        done
+
     return 0
 }
 
