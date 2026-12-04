@@ -1,19 +1,18 @@
-
 #!/usr/bin/env bash
 
 # ==============================================================================
-# Disk Partitioning Module Bootstrap
+# USB Partitioning Module Bootstrap
 # ==============================================================================
-# modules/disk_partitioning/bootstrap_disk_partitioning.sh
+# modules/partitioning_usb/bootstrap_partitioning_usb.sh
 #
-# Prepares the disk partitioning module.
+# Prepares the USB partitioning module.
 #
 # Responsibilities:
 #   - Establish module paths
 #   - Load module components
 #
 # Constraints:
-#   - Definitions only at top level; all work happens in bootstrap_disk_partitioning.
+#   - Definitions only at top level; all work happens in bootstrap_partitioning_usb.
 #   - Components are loaded, never executed.
 #   - Inherits PROJECT_DIR, shell options and traps from the orchestrator.
 # ==============================================================================
@@ -22,34 +21,35 @@
 # Module Environment
 # ==============================================================================
 
-disk_partitioning_initialization() {
+partitioning_usb_initialize() {
 
-    readonly DISK_PARTITIONING_DIR="$MODULES_DIR/disk_partitioning"
+    readonly PARTITIONING_USB_DIR="$MODULES_DIR/partitioning_usb"
 }
 
 # ==============================================================================
 # Load Module Components
 # ==============================================================================
 
-load_disk_partitioning_components() {
+load_partitioning_usb_components() {
 
-    load_components "$DISK_PARTITIONING_DIR" "disk_partitioning_initialization.sh"
-    load_components "$DISK_PARTITIONING_DIR" "disk_cleaning_warning.sh"
-    load_components "$DISK_PARTITIONING_DIR" "disk_cleaning.sh"
-    #load_components "$DISK_PARTITIONING_DIR" "partition_agboot.sh"
-    #load_components "$DISK_PARTITIONING_DIR" "partition_agiso.sh"
-    #load_components "$DISK_PARTITIONING_DIR" "partition_agkeys.sh"
-    #load_components "$DISK_PARTITIONING_DIR" "partition_aginstall.sh"
+    load_components "$PARTITIONING_USB_DIR" "partitioning_usb_initialization.sh"
+    load_components "$PARTITIONING_USB_DIR" "disk_cleaning_warning.sh"
+    load_components "$PARTITIONING_USB_DIR" "disk_cleaning.sh"
+
+    #load_components "$PARTITIONING_USB_DIR" "partition_agboot.sh"
+    #load_components "$PARTITIONING_USB_DIR" "partition_agiso.sh"
+    #load_components "$PARTITIONING_USB_DIR" "partition_agkeys.sh"
+    #load_components "$PARTITIONING_USB_DIR" "partition_aginstall.sh"
 }
 
 # ==============================================================================
 # Bootstrap
 # ==============================================================================
 
-bootstrap_disk_partitioning() {
+bootstrap_partitioning_usb() {
 
-    disk_partitioning_initialization
-    load_disk_partitioning_components
+    partitioning_usb_initialize
+    load_partitioning_usb_components
 
-    success "Completed: Disk partitioning bootstrap"
+    success "Completed: USB partitioning bootstrap"
 }
