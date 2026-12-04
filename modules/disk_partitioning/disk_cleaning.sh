@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # ==============================================================================
@@ -6,169 +5,131 @@
 # ==============================================================================
 # modules/disk_partitioning/disk_cleaning.sh
 #
-# Performs controlled wiping of the selected storage device.
-#
-# Responsibilities:
-#   - Validate the selected disk and wipe mode
-#   - Perform the requested wiping operation
-#   - Remove filesystem signatures
-#   - Remove partition-table metadata
+# Performs a secure wipe of the selected storage device.
 #
 # Provides:
-#   - disk_cleaning()
+#   - disk_wipe()
 #
-# Requires:
-#   - AG_P_DISK
-#   - AG_P_DISK_WIPE_MODE
+# Private functions:
+#   - _disk_wipe_validate_target()
+#   - _disk_wipe_random_data()
+#   - _disk_wipe_cleanup()
+#
+# Dependencies:
 #   - msg()
 #   - success()
 #   - fatal()
-#   - wipefs
-#   - sgdisk
 #   - blockdev
 #   - head
 #   - dd
+#   - wipefs
+#   - sgdisk
 #
 # Constraints:
-#   - Definitions only; no source-time side effects.
+#   - Definitions only; no source-time operations.
+#   - Target disk is supplied as an argument.
 #   - Does not discover or select storage devices.
+#   - Does not perform storage fingerprint verification.
 #   - Does not request user confirmation.
 #   - Does not create partitions or filesystems.
+#   - Stops when a destructive operation fails.
 # ==============================================================================
 
+# ==============================================================================
+# Target Validation
+# ==============================================================================
+
+_disk_wipe_validate_target() {
+
+    local target_disk="$1"
+    local command
+
+    [[ -n "$target_disk" ]] ||
+        fatal "No target disk provided for wiping."
+
+    [[ -b "$target_disk" ]] ||
+        fatal "Target is not a valid block device: $target_disk"
+
+    for command in blockdev head dd wipefs sgdisk; do
+        command -v "$command" >/dev/null 2>&1 ||
+            fatal "Required command is unavailable: $command"
+    done
+
+    return 0
+}
 
 # ==============================================================================
 # Random Data Overwrite
 # ==============================================================================
 
-_disk_cleaning_random_pass() {
-    local disk="$1"
-    local disk_size="$2"
+_disk_wipe_random_data() {
+
+    local target_disk="$1"
+    local disk_size
+
+    disk_size=$(blockdev --getsize64 "$target_disk") ||
+        fatal "Unable to determine target disk size: $target_disk"
+
+    [[ "$disk_size" =~ ^[0-9]+$ ]] &&
+        (( disk_size > 0 )) ||
+        fatal "Invalid target disk size: $target_disk"
 
     (
         set -o pipefail
 
         head -c "$disk_size" /dev/urandom |
-            dd of="$disk" \
+            dd of="$target_disk" \
                 bs=4M \
                 iflag=fullblock \
                 conv=fsync \
                 status=progress
-    ) || fatal "Random-data overwrite failed: $disk"
+    ) || fatal "Random-data overwrite failed: $target_disk"
 
     return 0
 }
 
+# ==============================================================================
+# Metadata Cleanup
+# ==============================================================================
+
+_disk_wipe_cleanup() {
+
+    local target_disk="$1"
+
+    msg "Removing filesystem signatures: $target_disk"
+
+    wipefs -a "$target_disk" ||
+        fatal "Failed to remove filesystem signatures: $target_disk"
+
+    msg "Removing partition-table metadata: $target_disk"
+
+    sgdisk --zap-all "$target_disk" ||
+        fatal "Failed to remove partition-table metadata: $target_disk"
+
+    return 0
+}
 
 # ==============================================================================
-# Disk Cleaning
+# Disk Wipe
 # ==============================================================================
 
-disk_cleaning() {
+disk_wipe() {
 
-    local disk="${AG_P_DISK:-}"
-    local wipe_mode="${AG_P_DISK_WIPE_MODE:-}"
+    local target_disk="$1"
 
-    local disk_size
-    local pass
-    local command
+    _disk_wipe_validate_target "$target_disk"
 
-    # --------------------------------------------------------------------------
-    # Validate selected disk
-    # --------------------------------------------------------------------------
+    msg "Starting secure disk wipe: $target_disk"
+    msg "Writing random data across the entire disk."
+    msg "This may take a while."
 
-    [[ -n "$disk" ]] ||
-        fatal "No disk has been selected for cleaning."
+    _disk_wipe_random_data "$target_disk"
 
-    [[ -b "$disk" ]] ||
-        fatal "Selected disk is not a valid block device: $disk"
+    msg "Cleaning remaining disk metadata."
 
-    # --------------------------------------------------------------------------
-    # Validate wipe mode
-    # --------------------------------------------------------------------------
+    _disk_wipe_cleanup "$target_disk"
 
-    case "$wipe_mode" in
-        quick|secure|paranoia)
-            ;;
-        *)
-            fatal "Unknown disk wipe mode: $wipe_mode"
-            ;;
-    esac
-
-    # --------------------------------------------------------------------------
-    # Check required commands
-    # --------------------------------------------------------------------------
-
-    for command in wipefs sgdisk; do
-        command -v "$command" >/dev/null 2>&1 ||
-            fatal "Required command is unavailable: $command"
-    done
-
-    if [[ "$wipe_mode" != "quick" ]]; then
-        for command in blockdev head dd; do
-            command -v "$command" >/dev/null 2>&1 ||
-                fatal "Required command is unavailable: $command"
-        done
-
-        disk_size=$(blockdev --getsize64 "$disk") ||
-            fatal "Unable to determine disk size: $disk"
-
-        [[ "$disk_size" =~ ^[0-9]+$ ]] &&
-            (( disk_size > 0 )) ||
-            fatal "Invalid disk size: $disk"
-    fi
-
-    # --------------------------------------------------------------------------
-    # Perform selected wipe operation
-    # --------------------------------------------------------------------------
-
-    case "$wipe_mode" in
-
-        quick)
-            msg "Wiping disk (quick): $disk"
-            ;;
-
-        secure)
-            msg "Wiping disk (secure, 1 pass): $disk"
-            msg "Writing random data across the entire disk."
-            msg "This may take a while."
-
-            _disk_cleaning_random_pass "$disk" "$disk_size"
-            ;;
-
-        paranoia)
-            for pass in 1 2 3; do
-                msg "Wiping disk (paranoia, pass $pass/3): $disk"
-
-                _disk_cleaning_random_pass "$disk" "$disk_size"
-            done
-            ;;
-
-    esac
-
-    # --------------------------------------------------------------------------
-    # Remove filesystem signatures
-    # --------------------------------------------------------------------------
-
-    msg "Removing filesystem signatures: $disk"
-
-    wipefs -a "$disk" ||
-        fatal "Failed to remove filesystem signatures: $disk"
-
-    # --------------------------------------------------------------------------
-    # Remove partition-table metadata
-    # --------------------------------------------------------------------------
-
-    msg "Removing partition-table metadata: $disk"
-
-    sgdisk --zap-all "$disk" ||
-        fatal "Failed to remove partition-table metadata: $disk"
-
-    # --------------------------------------------------------------------------
-    # Complete
-    # --------------------------------------------------------------------------
-
-    success "Disk cleaning completed: $disk"
+    success "Secure disk wipe completed: $target_disk"
 
     return 0
 }
