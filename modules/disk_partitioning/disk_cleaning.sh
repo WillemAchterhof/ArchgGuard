@@ -44,12 +44,6 @@ _disk_wipe_validate_target() {
     local target_disk="$1"
     local command
 
-    [[ -n "$target_disk" ]] ||
-        fatal "No target disk provided for wiping."
-
-    [[ -b "$target_disk" ]] ||
-        fatal "Target is not a valid block device: $target_disk"
-
     for command in blockdev head dd wipefs sgdisk; do
         command -v "$command" >/dev/null 2>&1 ||
             fatal "Required command is unavailable: $command"
