@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 
 # ==============================================================================
@@ -7,17 +8,20 @@
 #
 # Handles user confirmation before destructive disk operations.
 #
-# Responsibilities:
-#   - Display the selected USB device
-#   - Collect the AGKEYS LUKS passphrase
-#   - Verify both passphrase entries match
-#   - Request final confirmation before disk cleaning
-#
 # Provides:
 #   - disk_cleaning_warning()
 #
+# Private functions:
+#   - _disk_cleaning_display_warning()
+#   - _disk_cleaning_collect_passphrase()
+#   - _disk_cleaning_confirm()
+#
 # Requires:
 #   - SELECTED_STORAGE_USB
+#   - AGKEYS_LUKS_PASSPHRASE
+#   - msg()
+#   - warn()
+#   - fatal()
 #
 # Constraints:
 #   - Definitions only; no source-time side effects.
@@ -26,18 +30,10 @@
 # ==============================================================================
 
 # ==============================================================================
-# Disk Cleaning Warning
+# Display Warning
 # ==============================================================================
 
-disk_cleaning_warning() {
-
-    local luks_passphrase=""
-    local luks_passphrase_confirmation=""
-    local confirmation=""
-
-    if [[ -z "${SELECTED_STORAGE_USB:-}" ]]; then
-        fatal "No USB storage device has been selected."
-    fi
+_disk_cleaning_display_warning() {
 
     clear
 
@@ -51,24 +47,41 @@ disk_cleaning_warning() {
     printf '\n'
 
     warn "All existing data on this device will be destroyed."
+
     printf '\n'
 
+    return 0
+}
+
+# ==============================================================================
+# Collect AGKEYS LUKS Passphrase
+# ==============================================================================
+
+_disk_cleaning_collect_passphrase() {
+
+    local luks_passphrase=""
+    local luks_passphrase_confirmation=""
+
     printf '%s' "Enter AGKEYS LUKS passphrase: "
+
     IFS= read -r -s luks_passphrase || {
         printf '\n'
         fatal "Failed to read LUKS passphrase."
     }
+
     printf '\n'
 
-    if [[ -z "$luks_passphrase" ]]; then
+    [[ -n "$luks_passphrase" ]] ||
         fatal "LUKS passphrase cannot be empty."
-    fi
 
     printf '%s' "Confirm AGKEYS LUKS passphrase: "
+
     IFS= read -r -s luks_passphrase_confirmation || {
         printf '\n'
+        unset luks_passphrase
         fatal "Failed to confirm LUKS passphrase."
     }
+
     printf '\n'
 
     if [[ "$luks_passphrase" != "$luks_passphrase_confirmation" ]]; then
@@ -78,26 +91,53 @@ disk_cleaning_warning() {
 
     unset luks_passphrase_confirmation
 
+    AGKEYS_LUKS_PASSPHRASE="$luks_passphrase"
+
+    unset luks_passphrase
+
+    return 0
+}
+
+# ==============================================================================
+# Final Confirmation
+# ==============================================================================
+
+_disk_cleaning_confirm() {
+
+    local confirmation=""
+
     printf '\n'
     warn "LAST WARNING:"
+
     printf '\n'
     printf '%s WILL BE WIPED AND REPARTITIONED.\n' "$SELECTED_STORAGE_USB"
     printf '\n'
     printf '%s' "Type ERASE to continue: "
 
     IFS= read -r confirmation || {
-        unset luks_passphrase
         fatal "Failed to read final confirmation."
     }
 
-    if [[ "$confirmation" != "ERASE" ]]; then
-        unset luks_passphrase
+    [[ "$confirmation" == "ERASE" ]] ||
         fatal "Disk preparation cancelled by user."
-    fi
 
-    # Keep the passphrase available for the later LUKS creation step.
-    AGKEYS_LUKS_PASSPHRASE="$luks_passphrase"
-    unset luks_passphrase
+    return 0
+}
+
+# ==============================================================================
+# Disk Cleaning Warning
+# ==============================================================================
+
+disk_cleaning_warning() {
+
+    [[ -n "${SELECTED_STORAGE_USB:-}" ]] ||
+        fatal "No USB storage device has been selected."
+
+    _disk_cleaning_display_warning
+
+    _disk_cleaning_collect_passphrase
+
+    _disk_cleaning_confirm
 
     return 0
 }
