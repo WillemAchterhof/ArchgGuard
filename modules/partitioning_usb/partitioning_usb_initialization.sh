@@ -41,7 +41,7 @@ prepare_usb() {
 
     disk_cleaning_warning
 
-    storage_verification || {
+    storage_verification_usb || {
         fatal "Selected USB failed storage verification. Disk cleaning aborted."
     }
 
