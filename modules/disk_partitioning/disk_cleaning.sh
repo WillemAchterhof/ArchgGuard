@@ -43,14 +43,15 @@ _disk_wipe_validate_target() {
 
     local target_disk="$1"
     local command
+    local mountpoint
 
-    for command in blockdev head dd wipefs sgdisk; do
+    for command in blockdev head dd wipefs sgdisk lsblk umount; do
         command -v "$command" >/dev/null 2>&1 ||
             fatal "Required command is unavailable: $command"
     done
-    
+
     msg "Unmounting target disk: $target_disk"
-    
+
     lsblk -nrpo MOUNTPOINT "$target_disk" |
         grep -v '^$' |
         sort -r |
