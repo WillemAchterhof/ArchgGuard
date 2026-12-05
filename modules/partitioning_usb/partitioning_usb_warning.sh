@@ -1,12 +1,12 @@
-
 #!/usr/bin/env bash
 
 # ==============================================================================
 # Disk Cleaning Warning
 # ==============================================================================
-# modules/disk_partitioning/disk_cleaning_warning.sh
+# modules/partitioning_usb/partitioning_usb_warning.sh
 #
-# Handles user confirmation before destructive disk operations.
+# Handles warnings, passphrase collection and administrator authentication
+# before destructive disk operations.
 #
 # Provides:
 #   - disk_cleaning_warning()
@@ -14,7 +14,7 @@
 # Private functions:
 #   - _disk_cleaning_display_warning()
 #   - _disk_cleaning_collect_passphrase()
-#   - _disk_cleaning_confirm()
+#   - _disk_cleaning_authenticate()
 #
 # Requires:
 #   - SELECTED_STORAGE_USB
@@ -22,11 +22,13 @@
 #   - msg()
 #   - warn()
 #   - fatal()
+#   - sudo
 #
 # Constraints:
 #   - Definitions only; no source-time side effects.
 #   - Never logs or displays the passphrase.
 #   - Does not perform disk operations.
+#   - Uses sudo authentication as the final authorization check.
 # ==============================================================================
 
 # ==============================================================================
@@ -99,27 +101,25 @@ _disk_cleaning_collect_passphrase() {
 }
 
 # ==============================================================================
-# Final Confirmation
+# Administrator Authentication
 # ==============================================================================
 
-_disk_cleaning_confirm() {
+_disk_cleaning_authenticate() {
 
-    local confirmation=""
+    command -v sudo >/dev/null 2>&1 ||
+        fatal "Required command is unavailable: sudo"
 
-    printf '\n'
-    warn "LAST WARNING:"
+    warn "Administrator authentication is required to continue."
 
-    printf '\n'
-    printf '%s WILL BE WIPED AND REPARTITIONED.\n' "$SELECTED_STORAGE_USB"
-    printf '\n'
-    printf '%s' "Type ERASE to continue: "
+    # Invalidate any previously cached sudo credentials.
+    sudo -k ||
+        fatal "Unable to invalidate previous sudo authentication."
 
-    IFS= read -r confirmation || {
-        fatal "Failed to read final confirmation."
-    }
+    # Request administrator authentication.
+    sudo -v ||
+        fatal "Administrator authentication failed. Disk preparation aborted."
 
-    [[ "$confirmation" == "ERASE" ]] ||
-        fatal "Disk preparation cancelled by user."
+    success "Administrator authentication successful."
 
     return 0
 }
@@ -137,7 +137,7 @@ disk_cleaning_warning() {
 
     _disk_cleaning_collect_passphrase
 
-    _disk_cleaning_confirm
+    _disk_cleaning_authenticate
 
     return 0
 }

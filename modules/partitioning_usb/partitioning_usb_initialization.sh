@@ -34,16 +34,19 @@
 # Prepare USB
 # ==============================================================================
 
+
+#!/usr/bin/env bash
+
+# ==============================================================================
+# USB Partitioning Initialization
+# ==============================================================================
+
 prepare_usb() {
-
-    [[ -n "${SELECTED_STORAGE_USB:-}" ]] ||
-        fatal "No USB storage device has been selected."
-
+    
     disk_cleaning_warning
 
-    storage_verification_usb || {
+    storage_verification_usb ||
         fatal "Selected USB failed storage verification. Disk cleaning aborted."
-    }
 
     disk_wipe
 

@@ -59,12 +59,7 @@ _storage_verification_usb_command_failure() {
 
 storage_verification_usb() {
 
-    if (( $# != 1 )); then
-        warn "storage_verification_usb requires a device"
-        return 1
-    fi
-
-    local storage_device="$1"
+    local storage_device="${SELECTED_STORAGE_USB:-}"
 
     local actual_transport
     local actual_serial

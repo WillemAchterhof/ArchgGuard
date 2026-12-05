@@ -27,7 +27,7 @@ pipeline_modules_initialization() {
     readonly -a PIPELINE_MODULES=(
         "storage_handling"
         "menu_storage"
-        "disk_partitioning"
+        "partitioning_usb"
         # ... module load order grows here
     )
 }

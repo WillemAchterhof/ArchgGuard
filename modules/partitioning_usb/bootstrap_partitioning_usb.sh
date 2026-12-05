@@ -33,8 +33,8 @@ partitioning_usb_initialize() {
 load_partitioning_usb_components() {
 
     load_components "$PARTITIONING_USB_DIR" "partitioning_usb_initialization.sh"
-    load_components "$PARTITIONING_USB_DIR" "disk_cleaning_warning.sh"
-    load_components "$PARTITIONING_USB_DIR" "disk_cleaning.sh"
+    load_components "$PARTITIONING_USB_DIR" "partitioning_usb_warning.sh"
+    load_components "$PARTITIONING_USB_DIR" "partitioning_usb_cleaning.sh"
 
     #load_components "$PARTITIONING_USB_DIR" "partition_agboot.sh"
     #load_components "$PARTITIONING_USB_DIR" "partition_agiso.sh"
